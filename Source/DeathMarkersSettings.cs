@@ -15,7 +15,7 @@ public class DeathMarkersSettings : EverestModuleSettings {
         get => _mode;
         set {
             var scene = Celeste.Instance.scene;
-            if (scene.GetType() == typeof(Level)) {
+            if (scene?.GetType() == typeof(Level)) {
                 var level = (Level) scene;
                 var sid = level.Session.Area.SID;
 
@@ -24,7 +24,11 @@ public class DeathMarkersSettings : EverestModuleSettings {
                 
                 // transfer data between savedata and session
                 if (_mode == SaveMode.Session && value == SaveMode.SaveData) {
-                    saveData.Deaths[sid].Clear();
+                    if (saveData.Deaths.TryGetValue(sid, out var deaths))
+                        deaths.Clear();
+                    else
+                        saveData.Deaths.Add(sid, []);
+                    
                     foreach (var death in session.Deaths) {
                         saveData.Deaths[sid].Add(death);
                     }
@@ -35,7 +39,9 @@ public class DeathMarkersSettings : EverestModuleSettings {
                     foreach (var death in saveData.Deaths[sid]) {
                         session.Deaths.Add(death);
                     }
-                    saveData.Deaths[sid].Clear();
+
+                    if (saveData.Deaths.TryGetValue(sid, out var deaths))
+                        deaths.Clear();
                 }       
             }
             
